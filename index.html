@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spud Empire — Potato Idle Game</title>
+  <style>
+    :root {
+      --bg: #16130f;
+      --panel: #221d17;
+      --panel-2: #2c251d;
+      --text: #f6efe4;
+      --muted: #b8aa96;
+      --accent: #e09f3e;
+      --accent-dark: #b87b22;
+      --gold: #ffd166;
+      --success: #52b788;
+      --border: #3d3327;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #262018, var(--bg) 65%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: rgba(34, 29, 23, 0.92);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      color: var(--gold);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 12px;
+      font-weight: 600;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: #382f24;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .layout {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 820px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .harvest-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .potato-count {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+
+    .rates {
+      display: flex;
+      gap: 16px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .rates strong {
+      color: var(--text);
+    }
+
+    .potato-btn {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #d49a4a, #9c6626 70%, #6e4414);
+      border: 4px solid #e9b96e;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 -10px 18px rgba(52, 29, 5, 0.55);
+      display: grid;
+      place-items: center;
+      font-size: 5.2rem;
+      margin: 8px 0;
+      position: relative;
+    }
+
+    .potato-btn:hover {
+      background: radial-gradient(circle at 35% 30%, #dfa758, #a9702b 70%, #754916);
+      transform: scale(1.02);
+    }
+
+    .potato-btn:active {
+      transform: scale(0.95);
+    }
+
+    .floating-gain {
+      position: fixed;
+      pointer-events: none;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--gold);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+      animation: floatUp 0.8s ease-out forwards;
+      z-index: 50;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-42px);
+      }
+    }
+
+    .prestige-box {
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px dashed #6b5638;
+      text-align: left;
+    }
+
+    .prestige-box h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--gold);
+    }
+
+    .prestige-box p {
+      margin: 0 0 10px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .btn-prestige {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #161109;
+      border: none;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .shop-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .shop-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .shop-info h4 {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .shop-info p {
+      margin: 3px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .shop-buy {
+      min-width: 118px;
+      text-align: center;
+    }
+
+    .upgrades-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .upgrade-btn {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 11px 12px;
+    }
+
+    .upgrade-btn .upg-name {
+      font-size: 0.9rem;
+      color: var(--gold);
+    }
+
+    .upgrade-btn .upg-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .upgrade-btn .upg-cost {
+      font-size: 0.82rem;
+      margin-top: 2px;
+    }
+
+    .status-note {
+      font-size: 0.8rem;
+      color: var(--success);
+      min-height: 1.1em;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>🥔 Spud Empire</h1>
+      <p>Plant, harvest, automate, and ascend to Golden Seed mastery.</p>
+    </div>
+    <div class="header-actions">
+      <span id="save-status" class="status-note"></span>
+      <button id="save-btn" type="button">Save</button>
+      <button id="reset-btn" type="button">Hard Reset</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card harvest-zone">
+      <div>
+        <div id="potato-count" class="potato-count">0</div>
+        <div style="font-size: 0.85rem; color: var(--muted);">Potatoes</div>
+      </div>
+
+      <div class="rates">
+        <span>Per click: <strong id="per-click">1</strong></span>
+        <span>Per second: <strong id="per-sec">0</strong></span>
+        <span>Golden Seeds: <strong id="golden-seeds">0</strong> (+<span id="seed-bonus">0</span>%)</span>
+      </div>
+
+      <button id="potato-btn" class="potato-btn" type="button" aria-label="Harvest Potato">
+        🥔
+      </button>
+
+      <div class="prestige-box">
+        <h3>✨ Seed Vault (Prestige)</h3>
+        <p id="prestige-desc">
+          Reach <strong>100,000</strong> lifetime run potatoes to reset your farm and claim Golden Seeds.
+          Each Golden Seed gives <strong>+10%</strong> permanent potato output.
+        </p>
+        <button id="prestige-btn" class="btn-prestige" type="button" disabled>
+          Ascend for +0 Golden Seeds
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">Upgrades</h2>
+      <div id="upgrades-list" class="upgrades-grid"></div>
+
+      <h2 class="section-title">Potato Operations</h2>
+      <div id="buildings-list" class="shop-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const SAVE_KEY = "spud_empire_save_v1";
+    const PRESTIGE_THRESHOLD = 100000;
+
+    const BUILDINGS = [
+      {
+        id: "garden_plot",
+        name: "Backyard Garden Plot",
+        desc: "A small patch of loamy soil.",
+        baseCost: 15,
+        costMult: 1.15,
+        basePps: 0.5
+      },
+      {
+        id: "trowel_crew",
+        name: "Trowel Digging Crew",
+        desc: "Neighborhood helpers turning rows of spuds.",
+        baseCost: 100,
+        costMult: 1.15,
+        basePps: 4
+      },
+      {
+        id: "steam_peeler",
+        name: "Steam Peeler Barn",
+        desc: "Prepares and sorts harvests at scale.",
+        baseCost: 750,
+        costMult: 1.16,
+        basePps: 28
+      },
+      {
+        id: "hydro_greenhouse",
+        name: "Hydroponic Spud Dome",
+        desc: "Year-round controlled tuber growth.",
+        baseCost: 4500,
+        costMult: 1.17,
+        basePps: 145
+      },
+      {
+        id: "mega_roaster",
+        name: "Industrial Starch Refinery",
+        desc: "High-output automated potato processing.",
+        baseCost: 28000,
+        costMult: 1.18,
+        basePps: 780
+      }
+    ];
+
+    const UPGRADES = [
+      {
+        id: "iron_spade",
+        name: "Iron Spade",
+        desc: "Doubles click power.",
+        cost: 50,
+        type: "clickMult",
+        value: 2
+      },
+      {
+        id: "compost_tea",
+        name: "Compost Tea",
+        desc: "Doubles all production per second.",
+        cost: 300,
+        type: "ppsMult",
+        value: 2
+      },
+      {
+        id: "twin_tines",
+        name: "Twin-Tine Fork",
+        desc: "+5 flat potatoes per click.",
+        cost: 600,
+        type: "clickFlat",
+        value: 5
+      },
+      {
+        id: "crop_rotation",
+        name: "Clover Crop Rotation",
+        desc: "+50% production per second.",
+        cost: 3500,
+        type: "ppsMult",
+        value: 1.5
+      },
+      {
+        id: "titan_plow",
+        name: "Titan Furrow Plow",
+        desc: "Triples click power.",
+        cost: 15000,
+        type: "clickMult",
+        value: 3
+      }
+    ];
+
+    function createDefaultState() {
+      const counts = {};
+      BUILDINGS.forEach((b) => (counts[b.id] = 0));
+      return {
+        potatoes: 0,
+        runEarned: 0,
+        goldenSeeds: 0,
+        counts,
+        purchasedUpgrades: [],
+        lastSaved: Date.now()
+      };
+    }
+
+    let state = loadGame();
+
+    function loadGame() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (raw && typeof raw.potatoes === "number") {
+          const base = createDefaultState();
+          return {
+            ...base,
+            ...raw,
+            counts: { ...base.counts, ...(raw.counts || {}) },
+            purchasedUpgrades: Array.isArray(raw.purchasedUpgrades) ? raw.purchasedUpgrades : []
+          };
+        }
+      } catch (_) {
+        // Ignore corrupted save data
+      }
+      return createDefaultState();
+    }
+
+    function saveGame(showMsg = false) {
+      state.lastSaved = Date.now();
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      if (showMsg) {
+        const el = document.getElementById("save-status");
+        el.textContent = "Saved!";
+        setTimeout(() => {
+          if (el.textContent === "Saved!") el.textContent = "";
+        }, 1500);
+      }
+    }
+
+    function formatNum(n) {
+      if (n < 1000) return Math.floor(n).toLocaleString();
+      const suffixes = ["", "K", "M", "B", "T", "Qa"];
+      const tier = Math.min(suffixes.length - 1, Math.floor(Math.log10(n) / 3));
+      const scaled = n / Math.pow(10, tier * 3);
+      return `${scaled.toFixed(scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2)}${suffixes[tier]}`;
+    }
+
+    function getBuildingCost(building) {
+      const owned = state.counts[building.id] || 0;
+      return Math.floor(building.baseCost * Math.pow(building.costMult, owned));
+    }
+
+    function getPrestigeMultiplier() {
+      return 1 + state.goldenSeeds * 0.1;
+    }
+
+    function getClickPower() {
+      let flat = 1;
+      let mult = 1;
+      for (const upg of UPGRADES) {
+        if (!state.purchasedUpgrades.includes(upg.id)) continue;
+        if (upg.type === "clickFlat") flat += upg.value;
+        if (upg.type === "clickMult") mult *= upg.value;
+      }
+      return flat * mult * getPrestigeMultiplier();
+    }
+
+    function getPotatoesPerSecond() {
+      let base = 0;
+      for (const b of BUILDINGS) {
+        base += (state.counts[b.id] || 0) * b.basePps;
+      }
+      let mult = 1;
+      for (const upg of UPGRADES) {
+        if (!state.purchasedUpgrades.includes(upg.id)) continue;
+        if (upg.type === "ppsMult") mult *= upg.value;
+      }
+      return base * mult * getPrestigeMultiplier();
+    }
+
+    function getPendingSeeds() {
+      if (state.runEarned < PRESTIGE_THRESHOLD) return 0;
+      return Math.floor(Math.sqrt(state.runEarned / PRESTIGE_THRESHOLD));
+    }
+
+    function addPotatoes(amount) {
+      state.potatoes += amount;
+      if (amount > 0) state.runEarned += amount;
+    }
+
+    function spawnFloatingText(x, y, text) {
+      const el = document.createElement("div");
+      el.className = "floating-gain";
+      el.textContent = text;
+      el.style.left = `${x - 18}px`;
+      el.style.top = `${y - 20}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 800);
+    }
+
+    function buyBuilding(id) {
+      const b = BUILDINGS.find((item) => item.id === id);
+      if (!b) return;
+      const cost = getBuildingCost(b);
+      if (state.potatoes < cost) return;
+      state.potatoes -= cost;
+      state.counts[id] = (state.counts[id] || 0) + 1;
+      renderAll();
+    }
+
+    function buyUpgrade(id) {
+      const upg = UPGRADES.find((item) => item.id === id);
+      if (!upg || state.purchasedUpgrades.includes(id)) return;
+      if (state.potatoes < upg.cost) return;
+      state.potatoes -= upg.cost;
+      state.purchasedUpgrades.push(id);
+      renderAll();
+    }
+
+    function doPrestige() {
+      const gained = getPendingSeeds();
+      if (gained <= 0) return;
+      const fresh = createDefaultState();
+      fresh.goldenSeeds = state.goldenSeeds + gained;
+      state = fresh;
+      saveGame(true);
+      renderAll();
+    }
+
+    function renderStatsOnly() {
+      const pps = getPotatoesPerSecond();
+      const clickVal = getClickPower();
+      const pendingSeeds = getPendingSeeds();
+
+      document.getElementById("potato-count").textContent = formatNum(state.potatoes);
+      document.getElementById("per-click").textContent = formatNum(clickVal);
+      document.getElementById("per-sec").textContent = pps < 10 ? pps.toFixed(1) : formatNum(pps);
+      document.getElementById("golden-seeds").textContent = formatNum(state.goldenSeeds);
+      document.getElementById("seed-bonus").textContent = state.goldenSeeds * 10;
+
+      const prestigeBtn = document.getElementById("prestige-btn");
+      prestigeBtn.disabled = pendingSeeds <= 0;
+      prestigeBtn.textContent =
+        pendingSeeds > 0
+          ? `Ascend for +${pendingSeeds} Golden Seed${pendingSeeds > 1 ? "s" : ""}`
+          : `Reach ${formatNum(PRESTIGE_THRESHOLD)} run potatoes to ascend`;
+
+      document.querySelectorAll("[data-building-cost]").forEach((el) => {
+        const id = el.getAttribute("data-building-cost");
+        const b = BUILDINGS.find((item) => item.id === id);
+        const cost = getBuildingCost(b);
+        el.textContent = `Cost: ${formatNum(cost)}`;
+        el.closest("button").disabled = state.potatoes < cost;
+      });
+
+      document.querySelectorAll("[data-upgrade-cost]").forEach((el) => {
+        const id = el.getAttribute("data-upgrade-cost");
+        const upg = UPGRADES.find((item) => item.id === id);
+        if (!upg) return;
+        el.closest("button").disabled = state.potatoes < upg.cost;
+      });
+    }
+
+    function renderShop() {
+      const upgContainer = document.getElementById("upgrades-list");
+      upgContainer.innerHTML = "";
+
+      const availableUpgrades = UPGRADES.filter((u) => !state.purchasedUpgrades.includes(u.id));
+      if (availableUpgrades.length === 0) {
+        upgContainer.innerHTML = `<p style="color: var(--muted); font-size: 0.85rem; margin: 0;">All current upgrades unlocked!</p>`;
+      } else {
+        for (const upg of availableUpgrades) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "upgrade-btn";
+          btn.disabled = state.potatoes < upg.cost;
+          btn.innerHTML = `
+            <span class="upg-name">${upg.name}</span>
+            <span class="upg-desc">${upg.desc}</span>
+            <span class="upg-cost" data-upgrade-cost="${upg.id}">Cost: ${formatNum(upg.cost)}</span>
+          `;
+          btn.addEventListener("click", () => buyUpgrade(upg.id));
+          upgContainer.appendChild(btn);
+        }
+      }
+
+      const bContainer = document.getElementById("buildings-list");
+      bContainer.innerHTML = "";
+
+      for (const b of BUILDINGS) {
+        const owned = state.counts[b.id] || 0;
+        const cost = getBuildingCost(b);
+        const row = document.createElement("div");
+        row.className = "shop-item";
+        row.innerHTML = `
+          <div class="shop-info">
+            <h4>${b.name} <span style="color: var(--muted); font-weight: 500;">(${owned})</span></h4>
+            <p>${b.desc} • +${b.basePps}/s each</p>
+          </div>
+          <button class="shop-buy" type="button" ${state.potatoes < cost ? "disabled" : ""}>
+            <span data-building-cost="${b.id}">Cost: ${formatNum(cost)}</span>
+          </button>
+        `;
+        row.querySelector("button").addEventListener("click", () => buyBuilding(b.id));
+        bContainer.appendChild(row);
+      }
+    }
+
+    function renderAll() {
+      renderShop();
+      renderStatsOnly();
+    }
+
+    document.getElementById("potato-btn").addEventListener("click", (e) => {
+      const gained = getClickPower();
+      addPotatoes(gained);
+      spawnFloatingText(e.clientX, e.clientY, `+${formatNum(gained)}`);
+      renderStatsOnly();
+    });
+
+    document.getElementById("prestige-btn").addEventListener("click", doPrestige);
+    document.getElementById("save-btn").addEventListener("click", () => saveGame(true));
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      if (confirm("Reset all potatoes, upgrades, and Golden Seeds?")) {
+        localStorage.removeItem(SAVE_KEY);
+        state = createDefaultState();
+        renderAll();
+      }
+    });
+
+    // Main passive tick (10 times per second for smooth numbers)
+    let lastTick = performance.now();
+    setInterval(() => {
+      const now = performance.now();
+      const dt = (now - lastTick) / 1000;
+      lastTick = now;
+      const pps = getPotatoesPerSecond();
+      if (pps > 0) {
+        addPotatoes(pps * dt);
+        renderStatsOnly();
+      }
+    }, 100);
+
+    // Auto-save every 15 seconds
+    setInterval(() => saveGame(false), 15000);
+
+    renderAll();
+  </script>
+</body>
+</html>
